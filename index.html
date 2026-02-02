@@ -1,0 +1,200 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Everything for Peris</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;800&display=swap');
+
+        :root {
+            --peris-pink: #ff0054;
+            --gold: #ffbd00;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+            touch-action: manipulation;
+        }
+
+        #canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+
+        .peris-text {
+            position: fixed; font-weight: 800; color: rgba(255, 0, 84, 0.2);
+            pointer-events: none; z-index: 2; text-transform: uppercase;
+            letter-spacing: 3px; animation: floatText 12s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes floatText {
+            from { transform: translateX(-100%) rotate(5deg); }
+            to { transform: translateX(100vw) rotate(-5deg); }
+        }
+
+        .polaroid {
+            position: absolute; 
+            width: 140px; 
+            padding: 8px 8px 30px 8px;
+            background: white; 
+            box-shadow: 0 0 20px rgba(255, 0, 84, 0.4);
+            border-radius: 2px; z-index: 5; transition: 0.5s;
+        }
+
+        .polaroid img { width: 100%; height: auto; }
+
+        .center-content {
+            position: relative; z-index: 100; display: flex;
+            flex-direction: column; justify-content: center;
+            align-items: center; height: 100vh; text-align: center;
+            padding: 20px;
+        }
+
+        .peris-heading {
+            font-family: 'Dancing Script', cursive; 
+            font-size: 4.5rem; 
+            background: linear-gradient(to right, #ff0054, #ffbd00, #ff0054);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: rainbow 3s linear infinite; background-size: 200% auto; margin: 0;
+        }
+
+        @keyframes rainbow { to { background-position: 200% center; } }
+
+        #yesBtn {
+            padding: 18px 40px; 
+            font-size: 1.4rem; 
+            background: var(--peris-pink);
+            color: white; border: none; border-radius: 50px; cursor: pointer;
+            font-weight: 800; box-shadow: 0 0 30px var(--peris-pink);
+            margin-top: 25px;
+            animation: heartbeat 1.5s infinite;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); box-shadow: 0 0 50px var(--peris-pink); }
+            100% { transform: scale(1); }
+        }
+
+        #finalNote {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); background: rgba(255, 255, 255, 0.98);
+            color: #222; width: 85%; max-height: 85vh; padding: 30px;
+            border-radius: 20px; z-index: 2000; box-shadow: 0 0 100px var(--peris-pink);
+            border-top: 6px solid var(--peris-pink);
+            overflow-y: auto;
+        }
+
+        .heart {
+            position: fixed; color: var(--peris-pink); pointer-events: none;
+            z-index: 3000; animation: heartUp 3s linear forwards;
+        }
+
+        @keyframes heartUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-100vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="peris-text" style="top: 10vh; font-size: 3rem;">PERFECT</div>
+    <div class="peris-text" style="top: 40vh; font-size: 5rem; animation-delay: -3s;">PERIS</div>
+    <div class="peris-text" style="top: 70vh; font-size: 2.5rem; animation-delay: -6s;">ANGEL</div>
+
+    <div id="gallery"></div>
+
+    <div class="center-content" id="ui">
+        <h1 class="peris-heading">Peris</h1>
+        <p style="font-size: 1rem; letter-spacing: 5px; font-weight: 300; margin-top: 10px;">YOU LOOK PERFECT TONIGHT</p>
+        <button id="yesBtn" onclick="startEverything()">PRESS YES, MY LOVE ❤️</button>
+    </div>
+
+    <div id="finalNote">
+        <h2 style="font-family: 'Dancing Script'; font-size: 2.8rem; color: var(--peris-pink); margin: 0;">My Perfect Peris...</h2>
+        <p id="message" style="font-size: 1.1rem; line-height: 1.5; font-weight: 400;"></p>
+        <h3 style="font-family: 'Dancing Script'; font-size: 2.2rem; color: var(--peris-pink); text-align: center; margin-top: 20px;">Will you be my Valentine?</h3>
+        <p style="text-align: right; font-weight: 800; font-size: 1.1rem; color: var(--peris-pink); margin-top: 15px;">Forever Yours ❤️</p>
+    </div>
+
+    <audio id="music" loop>
+        <source src="perfect.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let stars = Array(100).fill().map(() => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.2,
+            v: Math.random() * 0.3
+        }));
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = "white";
+            stars.forEach(s => {
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+                s.y -= s.v; if(s.y < 0) s.y = canvas.height;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        const imgs = [
+            'IMG_20260202_192923_063.jpg', 
+            'IMG_20260202_192918_123.jpg', 
+            'IMG_20260202_192913_866.jpg', 
+            'IMG_20260202_192908_956.jpg'
+        ];
+
+        imgs.forEach((src, i) => {
+            const div = document.createElement('div');
+            div.className = 'polaroid';
+            div.innerHTML = `<img src="${src}">`;
+            div.style.left = (Math.random() * 60 + 5) + 'vw';
+            div.style.top = (Math.random() * 60 + 5) + 'vh';
+            div.style.transform = `rotate(${Math.random() * 20 - 10}deg)`;
+            document.getElementById('gallery').appendChild(div);
+        });
+
+        const text = "Peris, they say perfection doesn't exist, but they clearly haven't met you. I found a love for me—a girl beautiful and sweet. I see my future in your eyes, and I know we'll be alright. You are my queen, my best friend, and the one I want to walk through life with. I know I have met an angel in person, and you look perfect tonight.";
+
+        function startEverything() {
+            document.getElementById('music').play().catch(() => {});
+            document.getElementById('ui').style.display = 'none';
+            document.getElementById('finalNote').style.display = 'block';
+            
+            let i = 0;
+            const type = () => {
+                if(i < text.length) {
+                    document.getElementById('message').innerHTML += text.charAt(i);
+                    i++; setTimeout(type, 40);
+                }
+            };
+            type();
+
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'heart';
+                h.innerHTML = "❤️";
+                h.style.left = Math.random() * 90 + "vw";
+                h.style.top = "100vh";
+                h.style.fontSize = (Math.random() * 1.5 + 1) + "rem";
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 3000);
+            }, 400);
+        }
+    </script>
+</body>
+</html>
